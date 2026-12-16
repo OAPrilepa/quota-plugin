@@ -1,0 +1,135 @@
+/* The host supplies the frame, width, font and foreground. */
+.cpa-quota {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: clamp(8px, 3%, 20px);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.cpa-quota-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-end: 14px;
+}
+
+.cpa-quota-heading h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.cpa-quota-body {
+  max-height: min(60vh, 460px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cpa-quota-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cpa-quota-account {
+  display: grid;
+  align-items: start;
+  grid-template-columns: 20px minmax(0, 1fr);
+  column-gap: 10px;
+}
+
+.cpa-quota-account + .cpa-quota-account {
+  margin-block-start: 14px;
+  border-block-start: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  padding-block-start: 14px;
+}
+
+.cpa-quota-mark { display: flex; }
+
+.cpa-quota-data {
+  container: cpa-quota-data / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.cpa-quota-identity {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-block-end: 2px;
+}
+
+.cpa-quota-identity strong {
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+.cpa-quota-muted { opacity: 0.72; }
+
+.cpa-quota-window {
+  display: grid;
+  align-items: center;
+  grid-template-columns: clamp(64px, 18%, 96px) clamp(52px, 23%, 96px) 42px minmax(0, 1fr);
+  column-gap: clamp(6px, 2.5%, 14px);
+}
+
+.cpa-quota-track {
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.cpa-quota-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+}
+
+.cpa-quota-percent {
+  text-align: end;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cpa-quota-meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
+}
+
+/* Compact the columns before moving reset times below the meters in the narrowest frames. */
+@container cpa-quota-data (width < 320px) {
+  .cpa-quota-window {
+    grid-template-columns: 58px minmax(0, 1fr) 36px 100px;
+    column-gap: 6px;
+    font-size: 12px;
+  }
+  .cpa-quota-percent { font-size: 13px; }
+}
+
+@container cpa-quota-data (width < 252px) {
+  .cpa-quota-window { grid-template-columns: min(32%, 72px) minmax(0, 1fr) 42px; }
+  .cpa-quota-meta { grid-column: 2 / -1; }
+}
+
+/* The GUI SDK exposes the active mode, but no named CSS colors for feedback. */
+.cpa-quota .cpa-quota-claude { color: #d97757; }
+.cpa-quota .cpa-quota-refresh { color: #aa471f; }
+.cpa-quota [data-cpa-tone="success"] { color: #187546; }
+.cpa-quota [data-cpa-tone="warning"] { color: #935b06; }
+.cpa-quota [data-cpa-tone="danger"] { color: #c03232; }
+
+.cpa-quota[data-mode="dark"] .cpa-quota-refresh { color: #ffa16f; }
+.cpa-quota[data-mode="dark"] [data-cpa-tone="success"] { color: #62d79a; }
+.cpa-quota[data-mode="dark"] [data-cpa-tone="warning"] { color: #f3bd64; }
+.cpa-quota[data-mode="dark"] [data-cpa-tone="danger"] { color: #ff8585; }

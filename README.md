@@ -96,7 +96,7 @@ Registering a source with an existing id replaces it. The registry is stored on 
 
 ## Usage
 
-The footer shows e.g. `claude 5h 64% · 7d 95%` for the current model's provider (all providers when unknown).
+The footer and the Desktop pill show all providers on one line, e.g. `claude 5h 64% · 7d 95% codex 5h 80%`. The current model's provider goes first and lists every account; other providers show their most-depleted account.
 `/quota` (or the command palette) shows the full report with reset times.
 
 ## Desktop / Web UI
