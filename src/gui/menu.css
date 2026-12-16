@@ -1,9 +1,10 @@
-/* The host supplies the frame, width, font and foreground. */
+/* The host supplies the dialog frame, padding, scrolling and foreground. */
 .cpa-quota {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: clamp(8px, 3%, 20px);
+  font: inherit;
+  color: inherit;
   font-size: 13px;
   font-weight: 400;
   line-height: 20px;
@@ -12,24 +13,62 @@
   overflow-wrap: anywhere;
 }
 
-.cpa-quota-heading {
+.cpa-quota-strip {
+  appearance: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-block-end: 14px;
-}
-
-.cpa-quota-heading h2 {
+  height: 26px;
   margin: 0;
-  font-size: 15px;
-  font-weight: 650;
+  padding: 0 14px;
+  border: 0;
+  border-block-start: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  border-radius: 0;
+  background: transparent;
+  font-size: 12px;
+  text-align: start;
+  cursor: pointer;
 }
 
-.cpa-quota-body {
-  max-height: min(60vh, 460px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+.cpa-quota-strip:hover {
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+
+.cpa-quota-strip:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+/* Preserve the spaces in compactSegments. Long account lists can scroll without growing the strip. */
+.cpa-quota-line {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  white-space: pre;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cpa-quota-line > span { flex: none; }
+.cpa-quota-line .cpa-quota-status { white-space: nowrap; }
+.cpa-quota-line [data-cpa-tone] { font-weight: 600; }
+.cpa-quota-line [data-cpa-tone="label"],
+.cpa-quota-line [data-cpa-tone="stale"] {
+  font-weight: 400;
+  opacity: 0.72;
+}
+
+.cpa-quota-provider {
+  display: flex;
+  align-items: center;
+  margin-inline-end: 6px;
+  font-weight: 600;
+  line-height: 14px;
+}
+
+.cpa-quota-provider:not(:first-child) {
+  margin-inline-start: 9px;
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  padding-inline-start: 12px;
 }
 
 .cpa-quota-status {
@@ -124,12 +163,12 @@
 
 /* The GUI SDK exposes the active mode, but no named CSS colors for feedback. */
 .cpa-quota .cpa-quota-claude { color: #d97757; }
-.cpa-quota .cpa-quota-refresh { color: #aa471f; }
-.cpa-quota [data-cpa-tone="success"] { color: #187546; }
-.cpa-quota [data-cpa-tone="warning"] { color: #935b06; }
-.cpa-quota [data-cpa-tone="danger"] { color: #c03232; }
+.cpa-quota-refresh { color: #aa471f; }
+.cpa-quota [data-cpa-tone="ok"] { color: #187546; }
+.cpa-quota [data-cpa-tone="warn"] { color: #935b06; }
+.cpa-quota :is([data-cpa-tone="critical"], [data-cpa-tone="empty"]) { color: #c03232; }
 
-.cpa-quota[data-mode="dark"] .cpa-quota-refresh { color: #ffa16f; }
-.cpa-quota[data-mode="dark"] [data-cpa-tone="success"] { color: #62d79a; }
-.cpa-quota[data-mode="dark"] [data-cpa-tone="warning"] { color: #f3bd64; }
-.cpa-quota[data-mode="dark"] [data-cpa-tone="danger"] { color: #ff8585; }
+.cpa-quota-refresh[data-mode="dark"] { color: #ffa16f; }
+.cpa-quota[data-mode="dark"] [data-cpa-tone="ok"] { color: #62d79a; }
+.cpa-quota[data-mode="dark"] [data-cpa-tone="warn"] { color: #f3bd64; }
+.cpa-quota[data-mode="dark"] :is([data-cpa-tone="critical"], [data-cpa-tone="empty"]) { color: #ff8585; }

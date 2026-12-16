@@ -96,14 +96,14 @@ Registering a source with an existing id replaces it. The registry is stored on 
 
 ## Usage
 
-The footer and the Desktop pill show all providers on one line, e.g. `claude 5h 64% · 7d 95% codex 5h 80%`. The current model's provider goes first and lists every account; other providers show their most-depleted account.
-`/quota` (or the command palette) shows the full report with reset times.
+The TUI footer and the strip at the bottom of the Desktop window show remaining quotas for all providers. The current model's provider comes first and lists every account. Each other provider shows its most-depleted account.
+Run `/quota` or use the command palette to open the full report and refresh the data.
 
 ## Desktop / Web UI
 
-The experimental GUI part needs the plugin listed in your global `opencode.json(c)`, not just `cli.json`. Open the pill above the composer for per-account quotas and reset times. Choose **Refresh** in the pill or run `/quota` to force a refresh.
+For Desktop, list the plugin in your global `opencode.json(c)`, not just `cli.json`. The bottom strip shows Claude and Codex icons with color-coded percentages. Click it to see each account's quotas and reset times. Choose **Refresh** in the dialog to update them.
 
-Built against `@opencode/plugin` 2.5.1. Account rows and single-provider pills use the plugin's own Claude/Codex icons; the mixed pill uses the built-in status icon. OpenCode 2.3.2 loaded configured GUI plugins in Desktop only (its standalone web UI did not); this has not been re-checked on 2.5.1.
+Built against `@opencode/plugin` 2.5.1. OpenCode 2.3.2 loaded GUI plugins in Desktop but not in the standalone web UI. This hasn't been rechecked on 2.5.1.
 
 The `release` branch ships the bundle. For a local checkout, run `bun install` followed by `bun run build:gui` before loading the plugin.
 
