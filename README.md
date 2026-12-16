@@ -103,7 +103,7 @@ The footer shows e.g. `claude 5h 64% · 7d 95%` for the current model's provider
 
 The experimental GUI part needs the plugin listed in your global `opencode.json(c)`, not just `cli.json`. Open the pill above the composer for per-account quotas and reset times. Choose **Refresh** in the pill or run `/quota` to force a refresh.
 
-OpenCode 2.3.2 loads configured GUI plugins in Desktop only; its standalone web UI does not load them. Desktop 2.3.2 uses the built-in status icon because its GUI SDK does not support custom plugin icons yet.
+Built against `@opencode/plugin` 2.5.1. Account rows and single-provider pills use the plugin's own Claude/Codex icons; the mixed pill uses the built-in status icon. OpenCode 2.3.2 loaded configured GUI plugins in Desktop only (its standalone web UI did not); this has not been re-checked on 2.5.1.
 
 The `release` branch ships the bundle. For a local checkout, run `bun install` followed by `bun run build:gui` before loading the plugin.
 

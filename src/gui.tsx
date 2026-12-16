@@ -21,8 +21,7 @@ function pillTone(tone: Tone): ComposerPillTone | undefined {
 }
 
 export default Plugin.define({
-  // The live docs support plugin icons, but the 2.3.2 SDK does not declare them yet.
-  ...{ icons: providerIcons },
+  icons: providerIcons,
   i18n: {
     en: {
       title: "Subscription quotas",
@@ -73,8 +72,7 @@ export default Plugin.define({
     const timer = setInterval(() => void refresh(), FALLBACK_INTERVAL_MS)
 
     const iconFor = (provider?: string): IconName => {
-      const icons = (ctx as typeof ctx & { icons?: Record<keyof typeof providerIcons, IconName> }).icons
-      if (provider === "claude" || provider === "codex") return icons?.[provider] ?? "status"
+      if (provider === "claude" || provider === "codex") return ctx.icons[provider]
       return "status"
     }
 
