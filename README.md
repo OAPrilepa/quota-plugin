@@ -1,5 +1,7 @@
 # opencode-cpa-quota
 
+Fork of [dot-opencode/quota-plugin](https://github.com/dot-opencode/quota-plugin) for **OpenCode 2.6 Desktop and TUI**, tested on macOS with OpenCode 2.6.4. This fork ports the Desktop UI to Psychoscript and shows the active provider's quota above the composer. Use `/quota` for the full report.
+
 OpenCode V2 plugin (server + TUI + Psychoscript Desktop GUI): shows subscription quotas (Claude, Codex) from a [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) instance in the TUI prompt footer and the Desktop window.
 
 Requirements: OpenCode V2 and CLIProxyAPI v8.0.58 with the standalone [quota-api](https://github.com/kurbezz/cpa-plugin-quota-api) CPA plugin. Its CPA config needs `plugins.configs.quota-api.quota-api-keys: [...]`; the key you put there is `CPA_QUOTA_KEY`. No CPA patch or quota-routing plugin is required.
@@ -19,10 +21,10 @@ The env vars below are read by the server plugin (the OpenCode server process).
 The package exposes `./server`, `./tui`, and `./gui-experimental` (`gui/plugin.toml`) entries. Add it to `plugins` in `opencode.json(c)`; OpenCode picks up the server, TUI, and Desktop GUI parts from the package:
 
 ```json
-{ "plugins": ["github:dot-opencode/quota-plugin#release"] }
+{ "plugins": ["github:OAPrilepa/quota-plugin#main"] }
 ```
 
-The source is ready to load as-is; there is no GUI build step. A local checkout path works too.
+If you already use the upstream plugin, replace its entry to avoid registering `cpa-quota` twice. Set the environment variables below for the OpenCode server, then run `opencode reload` and try `/quota`. The source is ready to load as-is; there is no GUI build step. A local checkout path works too.
 
 Without the server entry the footer shows `quota: n/a`. Server options (`url`, `refreshSec`) go into the same entry: `{ "package": "...", "options": { ... } }`.
 
@@ -31,7 +33,7 @@ For a local checkout, run `bun install` in the plugin dir (dev deps only; Solid/
 ## Env
 
 - `CPA_URL` (required unless the `url` option is set) — base URL of the CLIProxyAPI server, e.g. `https://cpa.example.com`.
-- `CPA_QUOTA_KEY` (required) — one of the keys in `plugins.configs.quota-api.quota-api-keys`.
+- `CPA_QUOTA_KEY` — one of the keys in `plugins.configs.quota-api.quota-api-keys`. Only for `http://127.0.0.1:8317`, if this variable is empty, the server also checks `~/.config/codex-proxy/quota-api-key` for a plain-text key. Keep this file readable only by your user.
 
 Plugin options: `url` (overrides `CPA_URL`), `refreshSec` (default 300, minimum 30). Without a URL or key the footer shows `quota: set CPA_URL and CPA_QUOTA_KEY`.
 
@@ -96,10 +98,10 @@ Registering a source with an existing id replaces it. The registry is stored on 
 
 ## Usage
 
-The TUI footer and the strip at the bottom of the Desktop window show remaining quotas for all providers. The current model's provider comes first and lists every account. Each other provider shows its most-depleted account.
+The TUI footer and Desktop pill show remaining quotas for the active provider. The built-in TUI mappings are `claude`, `codex` and `codex_proxy` (Codex). Desktop also matches model names. If no provider matches, the indicator stays hidden.
 Run `/quota` or use the command palette to open the full report and refresh the data.
 
-## Desktop / Web UI
+## Desktop
 
 For Desktop, list the plugin in your global `opencode.json(c)`, not just `cli.json`. The pill above the composer shows Claude and Codex icons with color-coded percentages. Click it to see each account's quotas and reset times. Choose **Refresh** in the popover or the `/quota` dialog to update them.
 

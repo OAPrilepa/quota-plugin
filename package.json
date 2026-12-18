@@ -5,7 +5,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dot-opencode/quota-plugin.git"
+    "url": "git+https://github.com/OAPrilepa/quota-plugin.git"
   },
   "type": "module",
   "private": true,
