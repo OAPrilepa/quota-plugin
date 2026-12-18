@@ -1,0 +1,15 @@
+{
+  "title": "Квоты подписок",
+  "strip.label": "Квоты подписок: {{summary}}",
+  "refresh": "Обновить",
+  "refresh.command": "Показать и обновить квоты подписок",
+  "refresh.failed": "Не удалось обновить квоты подписок",
+  "status.unavailable": "Квоты недоступны",
+  "status.unconfigured": "Укажите CPA_URL и CPA_QUOTA_KEY, чтобы видеть квоты.",
+  "status.rejected": "Обновление квот приостановлено: {{reason}}. Нажмите «Обновить», чтобы повторить.",
+  "status.loading": "Загрузка квот…",
+  "status.empty": "Аккаунты не найдены.",
+  "row.reset": "сброс через {{time}}",
+  "row.error": "ошибка: {{reason}}",
+  "row.empty": "нет данных о квоте"
+}

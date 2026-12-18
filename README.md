@@ -1,6 +1,6 @@
 # opencode-cpa-quota
 
-OpenCode V2 plugin (server + TUI + GUI): shows subscription quotas (Claude, Codex) from a [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) instance in the TUI prompt footer and the GUI composer.
+OpenCode V2 plugin (server + TUI + Psychoscript Desktop GUI): shows subscription quotas (Claude, Codex) from a [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) instance in the TUI prompt footer and the Desktop window.
 
 Requirements: OpenCode V2 and CLIProxyAPI v8.0.58 with the standalone [quota-api](https://github.com/kurbezz/cpa-plugin-quota-api) CPA plugin. Its CPA config needs `plugins.configs.quota-api.quota-api-keys: [...]`; the key you put there is `CPA_QUOTA_KEY`. No CPA patch or quota-routing plugin is required.
 
@@ -10,19 +10,19 @@ Requirements: OpenCode V2 and CLIProxyAPI v8.0.58 with the standalone [quota-api
 - **Sources** (`src/source.ts`, public as `opencode-cpa-quota/source`): a `QuotaSource` lists accounts and fetches quotas for them; sources are independent (one failing never blocks another). The registry lives on `globalThis`, see below.
 - **Built-in CPA source** (`src/sources/cpa/`): the CLIProxyAPI implementation (quota route client, Claude/Codex parsers). The server plugin registers it when both the URL and key are present.
 - **TUI plugin** (`tui.tsx` → `src/tui.tsx`) only displays: it calls `get` once, listens to `changed`, and `/quota` calls `get({ force: true })`. If the server plugin isn't loaded, the footer shows `quota: n/a`.
-- **GUI plugin** (`src/gui.tsx` → `dist/gui-experimental.cjs`) uses the same RPC and formatting helpers for a composer pill and `/quota` refresh command. It listens to `changed` and also reads the snapshot every 5 minutes as a fallback.
+- **Desktop GUI plugin** (`gui/plugin.toml`, `gui/init.js`, `gui/format.js`) is a Psychoscript plugin for OpenCode Desktop 2.6+. It uses the same RPC for the quota pill above the composer (shown only for providers mapped to a quota source, such as `codex_proxy` → Codex), its report popover, and the `/quota` report dialog. It listens to `cpa-quota.changed` and reads the snapshot every 5 minutes as a fallback.
 
 The env vars below are read by the server plugin (the OpenCode server process).
 
 ## Install
 
-The package exposes `./server`, `./tui`, and `./gui-experimental` entries. Add it to `plugins` in `opencode.json(c)`; the CLI picks up the `./tui` entry automatically:
+The package exposes `./server`, `./tui`, and `./gui-experimental` (`gui/plugin.toml`) entries. Add it to `plugins` in `opencode.json(c)`; OpenCode picks up the server, TUI, and Desktop GUI parts from the package:
 
 ```json
 { "plugins": ["github:dot-opencode/quota-plugin#release"] }
 ```
 
-The `release` branch contains the latest tagged source plus the prebuilt GUI bundle. A local checkout path works too.
+The source is ready to load as-is; there is no GUI build step. A local checkout path works too.
 
 Without the server entry the footer shows `quota: n/a`. Server options (`url`, `refreshSec`) go into the same entry: `{ "package": "...", "options": { ... } }`.
 
@@ -101,17 +101,13 @@ Run `/quota` or use the command palette to open the full report and refresh the 
 
 ## Desktop / Web UI
 
-For Desktop, list the plugin in your global `opencode.json(c)`, not just `cli.json`. The bottom strip shows Claude and Codex icons with color-coded percentages. Click it to see each account's quotas and reset times. Choose **Refresh** in the dialog to update them.
+For Desktop, list the plugin in your global `opencode.json(c)`, not just `cli.json`. The pill above the composer shows Claude and Codex icons with color-coded percentages. Click it to see each account's quotas and reset times. Choose **Refresh** in the popover or the `/quota` dialog to update them.
 
-Built against `@opencode/plugin` 2.5.1. OpenCode 2.3.2 loaded GUI plugins in Desktop but not in the standalone web UI. This hasn't been rechecked on 2.5.1.
-
-The `release` branch ships the bundle. For a local checkout, run `bun install` followed by `bun run build:gui` before loading the plugin.
+Built against `@opencode/plugin` 2.6.1 using the Psychoscript GUI contract. OpenCode Desktop 2.6.0 removed legacy `.cjs` GUI plugins; this fork replaces the old Electron bundle with `gui/plugin.toml` + plain CommonJS JavaScript. The GUI needs the `server-write` capability for `Server.RpcAsync`.
 
 ## Dev
 
-`bun install`, then `bun test`, `bun run typecheck`, and `bun run build:gui` (CI runs all three). The script is not named `build`: npm would then try to prepare the git dependency on install..
-
-Release: bump `version` in `package.json`, then push a `v<version>` tag. The workflow checks the tag, typechecks and tests the source, builds the GUI bundle, and publishes a GitHub release. It force-updates the `release` branch to a commit on top of the tag that includes `dist/`.
+`bun install`, then `bun test` and `bun run typecheck`. The GUI uses plain JavaScript in `gui/` and needs no build step.
 
 ## License
 

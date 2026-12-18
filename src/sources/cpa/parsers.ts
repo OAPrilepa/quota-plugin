@@ -140,13 +140,17 @@ function codexWindows(rl: any, prefix = ""): QuotaWindow[] {
       if (after !== undefined) resetsAt = new Date(Date.now() + after * 1000)
     }
     const label = codexLabel(num(pick(w, "limit_window_seconds", "limitWindowSeconds")), fallback)
-    out.push({ label: prefix + label, remainingPct: limited ? 0 : clamp(100 - used), resetsAt })
+    out.push({ label: prefix + label, remainingPct: clamp(100 - used), resetsAt })
   }
+  // limit_reached applies to the account, not to every window. Only infer
+  // exhaustion when the provider reports a single window and no other cause.
+  if (limited && out.length === 1) out[0]!.remainingPct = 0
   return out
 }
 
 export function parseCodex(body: any): { plan?: string; windows: QuotaWindow[] } {
   const windows = codexWindows(pick(body, "rate_limit", "rateLimit"))
+  const exhausted = windows.filter((w) => w.remainingPct === 0 && w.resetsAt)
   const extra = pick(body, "additional_rate_limits", "additionalRateLimits")
   if (Array.isArray(extra)) {
     for (const e of extra) {
@@ -159,7 +163,10 @@ export function parseCodex(body: any): { plan?: string; windows: QuotaWindow[] }
   if (models && typeof models === "object") {
     for (const [model, m] of Object.entries<any>(models)) {
       if (!m || m.available !== false) continue
-      windows.push({ label: model, remainingPct: 0, resetsAt: date(pick(m, "available_at", "availableAt")) })
+      const resetsAt = date(pick(m, "available_at", "availableAt"))
+      // Model availability can lag the matching quota reset by a few seconds.
+      if (resetsAt && exhausted.some((w) => Math.abs(w.resetsAt!.getTime() - resetsAt.getTime()) <= 5000)) continue
+      windows.push({ label: model, remainingPct: 0, resetsAt })
     }
   }
   const plan = pick(body, "plan_type", "planType")

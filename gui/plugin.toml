@@ -1,0 +1,8 @@
+#:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
+id = "cpa-quota"
+name = "CPA quota"
+version = "0.6.2"
+contract = "1.15"
+description = "Show CLIProxyAPI subscription quotas in OpenCode Desktop"
+entry = "init.js"
+capabilities = ["server-write"]

@@ -25,6 +25,17 @@ const fetchAllQuotas = async (api: Api, _key = "", force = false, now = Date.now
 setStatePath(undefined)
 
 describe("providers", () => {
+  test("codex: exhausting one window preserves the other balance", () => {
+    for (const [hourly, weekly] of [[100, 73], [93, 100], [100, 100]] as const) {
+      const { windows } = parseCodex({ rate_limit: {
+        limit_reached: true,
+        primary_window: { used_percent: hourly },
+        secondary_window: { used_percent: weekly },
+      } })
+      expect(windows.map((w) => w.remainingPct)).toEqual([100 - hourly, 100 - weekly])
+    }
+  })
+
   test("codex", () => {
     const r = parseCodex({
       plan_type: "plus",

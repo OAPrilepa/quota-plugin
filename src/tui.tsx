@@ -147,9 +147,10 @@ export default Plugin.define({
       try {
         // Prompt's selected model (reactive, updates before the next message is sent).
         const selected = context.ui.model?.current?.()
-        if (selected) return providerForModel(metas(), selected.modelID, selected.providerID)
-        const model = sessionID ? context.data.session.get(sessionID)?.model : undefined
-        return providerForModel(metas(), model?.id, model?.providerID)
+        const model = selected ?? (sessionID ? context.data.session.get(sessionID)?.model : undefined)
+        // This installation routes Codex through a custom OpenCode provider ID.
+        if (model?.providerID === "codex_proxy") return "codex"
+        return providerForModel(metas(), undefined, model?.providerID)
       } catch {
         return undefined
       }
@@ -158,7 +159,10 @@ export default Plugin.define({
     const disposeSlot = context.ui.slot({
       append: "prompt.footer.status",
       render: (input) => {
+        const activeProvider = () => currentProvider(input.sessionID)
         const segments = (): Segment[] => {
+          const provider = activeProvider()
+          if (!provider) return []
           if (unavailable() && !snapshot()) return [{ text: "quota: n/a", tone: "stale" }]
           const snap = snapshot()
           if (snap && !snap.configured) return [{ text: "quota: set CPA_URL and CPA_QUOTA_KEY", tone: "warn" }]
@@ -166,7 +170,7 @@ export default Plugin.define({
           if (why) return [{ text: `quota: ${why}, paused — /quota to retry`, tone: "critical" }]
           const data = accounts()
           if (!data) return [{ text: "quota …", tone: "stale" }]
-          const list = compactSegments(metas(), data, currentProvider(input.sessionID))
+          const list = compactSegments(metas(), data.filter((a) => a.provider === provider), provider)
           return list.length ? list : [{ text: snap?.failed ? "quota: n/a" : "", tone: "stale" }]
         }
         // context.theme is reactive: colors follow theme and light/dark switches.
@@ -174,15 +178,17 @@ export default Plugin.define({
         // Index (not For): each refresh yields new segment objects; keying by position updates
         // text in place, and a logo is recreated only when the provider at that position changes.
         return (
-          <box flexDirection="row" height={1} flexShrink={0} onMouseUp={() => context.keymap.dispatch("cpa-quota.show")}>
-            <Index each={segments()}>
-              {(s) => (
-                <Show when={s().provider} keyed fallback={textOf(s)}>
-                  {(id) => <Logo id={id} logo={metas().find((p) => p.id === id)?.logo} fallback={textOf(s)} />}
-                </Show>
-              )}
-            </Index>
-          </box>
+          <Show when={activeProvider()}>
+            <box flexDirection="row" height={1} flexShrink={0} onMouseUp={() => context.keymap.dispatch("cpa-quota.show")}>
+              <Index each={segments()}>
+                {(s) => (
+                  <Show when={s().provider} keyed fallback={textOf(s)}>
+                    {(id) => <Logo id={id} logo={metas().find((p) => p.id === id)?.logo} fallback={textOf(s)} />}
+                  </Show>
+                )}
+              </Index>
+            </box>
+          </Show>
         )
       },
     })

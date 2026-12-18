@@ -96,9 +96,34 @@ function accountSegments(a: AccountQuota | undefined, now: number): Segment[] {
   return windowSegments(a.windows, now)
 }
 
+function codexPreview(accounts: AccountQuota[], now: number): Segment[] {
+  let earliest = Infinity
+  let next: AccountQuota | undefined
+  let fallback: AccountQuota | undefined
+  for (const account of accounts) {
+    if (account.error) continue
+    const windows = account.windows.filter((w) => w.label === "5h" || w.label === "7d")
+    if (!windows.length) continue
+    fallback ??= account
+    const blocked = windows.filter((w) => w.remainingPct <= 0)
+    if (!blocked.length) {
+      const plan = account.plan ? [seg(`${account.plan} · `, "label")] : []
+      return [...plan, ...windowSegments(windows, now)]
+    }
+    const ready = Math.max(...blocked.map((w) => w.resetsAt?.getTime() ?? Infinity))
+    if (ready < earliest) {
+      earliest = ready
+      next = account
+    }
+  }
+  const plan = (next ?? fallback)?.plan
+  const reset = next ? ` (${formatReset(new Date(earliest), now)})` : ""
+  return fallback ? [seg(`${plan ? `${plan} · ` : ""}0%${reset}`, "empty")] : [seg("n/a", "stale")]
+}
+
 /**
  * All providers on one line. The active provider (if any) goes first and shows
- * every account; other providers show only their most-depleted account.
+ * every account except for Codex, which previews the first available plan.
  */
 export function compactSegments(
   metas: readonly ProviderMeta[],
@@ -114,7 +139,9 @@ export function compactSegments(
     if (!accts.length) continue
     if (out.length) out.push(seg(" ", "label"))
     out.push({ ...seg(`${displayName(metas, p)} `, "provider"), provider: p })
-    if (p === activeProvider && accts.length > 1) {
+    if (p === "codex" && (!activeProvider || p === activeProvider)) {
+      out.push(...codexPreview(accts, now))
+    } else if (p === activeProvider && accts.length > 1) {
       // Accounts of one provider are separated by " / " (providers by spaces).
       accts.forEach((a, i) => {
         if (i > 0) out.push(seg(" / ", "label"))

@@ -40,6 +40,14 @@ describe("format", () => {
     expect(compactLine(P, accts, "codex")).toBe("codex 5h 50% · 7d 46% claude 5h 64% · 7d 95%")
     expect(compactLine(P, accts, "claude")).toBe("claude 5h 64% · 7d 95% / 5h 80% · 7d 90% codex 5h 50% · 7d 46%")
   })
+  test("Codex previews the first available plan even without a selected provider", () => {
+    const team = { ...acc("codex", "a", 0, 0), plan: "team" }
+    const plus = { ...acc("codex", "b", 18, 80), plan: "plus" }
+    for (const provider of [undefined, "codex"]) {
+      expect(compactLine(P, [team, plus], provider)).toBe("codex plus · 5h 18% · 7d 80%")
+    }
+  })
+
   test("compactSegments assigns tones per value", () => {
     const segs = compactSegments(P, [acc("claude", "a", 3, 15), acc("codex", "c", 0, 60)], "claude")
     const tones = Object.fromEntries(segs.filter((s) => s.text.endsWith("%")).map((s, i) => [`${i}:${s.text}`, s.tone]))
